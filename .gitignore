@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+data/
+.env
+*.pem
+*.key
+deployment-state.json
+docs/work-state.json
+dist/
+
+
+.DS_Store
+.env.*
+!.env.example
+.aws/
+*.p12
+*.pfx
+serverless-deployment.json
+*.log
+
+# Cloud console evidence and operational receipts belong in the course submission.
+evidence/
+public-check.json

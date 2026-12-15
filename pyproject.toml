@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-source-radar"
+version = "0.1.0"
+description = "Auditable GitHub discovery and historical event replay on AWS"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1", "boto3>=1.35,<2", "pyarrow>=19,<24", "duckdb>=1.2,<2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+radar = "radar.cli:main"
+
+[tool.setuptools.package-data]
+radar = ["static/*"]
+
+[tool.setuptools.packages.find]
+include = ["radar*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

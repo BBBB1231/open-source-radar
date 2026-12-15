@@ -1,0 +1,1864 @@
+{
+  "title": "Open-Source Radar AWS and Google Cloud cost comparison",
+  "rates_checked_on": "2026-12-14",
+  "currency": "USD",
+  "regions": {
+    "aws": "us-east-1 (Northern Virginia)",
+    "gcp": "us-east1 (South Carolina)"
+  },
+  "model_basis": [
+    "Public on-demand rates. Totals exclude taxes, promotional credits, reservations, commitments, and inflation. In the constant 100-DAU reference case, one-year and three-year figures extend the same monthly usage and prices across 12 and 36 months.",
+    "Use before-allowance totals for the base comparison. After-allowance estimates assume all applicable standing free usage is available to this project and that Firestore point traffic is distributed evenly over the active days. Free tiers can be shared across workloads or require an eligible account or database.",
+    "Four weeks are rounded up to one billing month for persistent storage. Compute and ephemeral IPv4 are billed for running hours only. The four-week and constant 100-DAU cases have one Linux VM, one retained 30 GiB disk and one public IPv4 per running VM. A reserved IP held while stopped would add charges.",
+    "Both VMs advertise 2 vCPUs and 4 GiB memory. EC2 T3 uses CPU credits with a 20% baseline per vCPU, and this model assumes standard credit mode with no surplus fees. E2 medium is shared-core, sustains 50% of two vCPUs and supports short bursts. Equal advertised specifications do not imply equal sustained throughput.",
+    "Data volumes are normalized to binary GiB and TiB. Each provider line uses its billing unit and price. The focused scan estimate is 100 GiB, or 100/1024 TiB. The extended scan estimate is 1 TiB. Quantities represent billed scan bytes after per-query minimums and rounding. Athena and BigQuery can scan different byte counts for the same SQL.",
+    "Athena reads same-region Parquet from S3. BigQuery uses an external table over co-located Cloud Storage Parquet, so the model includes one primary object copy and no duplicated BigQuery managed-table storage. Glue Data Catalog metadata is expected to fit its standing free usage. No Glue crawlers or ETL jobs are assumed.",
+    "In the reference cases the database row represents small metadata or cache point operations, using one strongly consistent DynamoDB read unit for each read and one nontransactional write unit per item at or below 1 KiB. Firestore counts document reads and writes. Extra query index-entry reads, larger items, backups and additional replicas are outside these workload estimates.",
+    "Egress represents traffic directly served by the VM to North America. The four-week and extended scenarios use a comparable 30-day application log retention assumption. The deployed AWS design uses seven days for /radar/jobs and /radar/web. AWS archived volume is conservatively bounded by ingested volume multiplied by its retention fraction. Cloud Logging includes up to 30 days of retention in ingestion pricing.",
+    "The focused and constant 100-DAU scenarios assume a single region and no additional load balancer, NAT gateway, CDN, DNS service, managed scheduler run charge, or cross-region traffic. A single VM in the extended scenario runs continuously without a high-availability SLA. Verify CPU and database demand from workload measurements before sizing production.",
+    "Line items and totals are rounded to cents after calculation. Yearly and three-year totals use the underlying monthly estimates before rounding. The growth extension sums each month individually with increasing retained storage.",
+    "The four-week 160-hour projection is a classroom comparison and exceeds the separate $10 AWS execution authorization at modeled rates. Budget tracking for the seven-day execution uses its own shorter runtime and resource retention assumptions."
+  ],
+  "regional_rate_verification": {
+    "gcp_method": "Read the South Carolina entries from the embedded region-specific tables on the official E2, Persistent Disk, BigQuery and Firestore pricing pages. The default visible location on some pages is Iowa and can differ.",
+    "gcp_firestore_regional_values": {
+      "reads_per_100000_usd": "0.06",
+      "writes_per_100000_usd": "0.18",
+      "stored_data_per_gib_month_usd": "0.18",
+      "source_ids": [
+        "gcp_firestore"
+      ]
+    },
+    "aws_ec2_rate_discrepancy": {
+      "base_usd_per_hour": "0.0418",
+      "alternate_usd_per_hour": "0.0416",
+      "reason": "The Linux US East (Northern Virginia) T3 service page lists $0.0418. AWS Prescriptive Guidance lists $0.0416. Use the public T3 price as the conservative modeled base and present the alternate as sensitivity. AWS says service pricing pages determine charges when they differ from price-list files.",
+      "source_ids": [
+        "aws_t3",
+        "aws_t3_alt",
+        "aws_price_precedence"
+      ]
+    }
+  },
+  "rates": {
+    "vm_hours": {
+      "unit": "running VM-hour",
+      "aws": {
+        "product": "EC2 t3.medium Linux/Unix (shared tenancy)",
+        "usd_per_unit": "0.0418",
+        "source_ids": [
+          "aws_t3",
+          "aws_t3_alt"
+        ]
+      },
+      "gcp": {
+        "product": "Compute Engine e2-medium Linux",
+        "usd_per_unit": "0.03350571",
+        "source_ids": [
+          "gcp_e2",
+          "gcp_e2_shared"
+        ]
+      }
+    },
+    "disk_gib_month": {
+      "unit": "provisioned GiB-month",
+      "aws": {
+        "product": "EBS gp3",
+        "usd_per_unit": "0.08",
+        "source_ids": [
+          "aws_ebs"
+        ]
+      },
+      "gcp": {
+        "product": "Zonal balanced Persistent Disk",
+        "usd_per_unit": "0.10",
+        "source_ids": [
+          "gcp_pd"
+        ]
+      }
+    },
+    "object_gib_month": {
+      "unit": "average GiB-month",
+      "aws": {
+        "product": "S3 Standard",
+        "usd_per_unit": "0.023",
+        "source_ids": [
+          "aws_s3"
+        ]
+      },
+      "gcp": {
+        "product": "Regional Standard Cloud Storage",
+        "usd_per_unit": "0.020",
+        "source_ids": [
+          "gcp_gcs"
+        ]
+      }
+    },
+    "object_write_list_1000": {
+      "unit": "1,000 write/list requests",
+      "aws": {
+        "product": "S3 Standard PUT or LIST",
+        "usd_per_unit": "0.005",
+        "source_ids": [
+          "aws_s3"
+        ]
+      },
+      "gcp": {
+        "product": "Cloud Storage Class A",
+        "usd_per_unit": "0.005",
+        "source_ids": [
+          "gcp_gcs"
+        ]
+      }
+    },
+    "object_read_1000": {
+      "unit": "1,000 read requests",
+      "aws": {
+        "product": "S3 Standard GET",
+        "usd_per_unit": "0.0004",
+        "source_ids": [
+          "aws_s3"
+        ]
+      },
+      "gcp": {
+        "product": "Cloud Storage Class B",
+        "usd_per_unit": "0.0004",
+        "source_ids": [
+          "gcp_gcs"
+        ]
+      }
+    },
+    "query_tib": {
+      "unit": "TiB of billable scan after minimums",
+      "aws": {
+        "product": "Athena SQL engine v3",
+        "usd_per_unit": "5.00",
+        "source_ids": [
+          "aws_athena",
+          "aws_athena_units"
+        ]
+      },
+      "gcp": {
+        "product": "BigQuery on-demand SQL external tables",
+        "usd_per_unit": "6.25",
+        "source_ids": [
+          "gcp_bq",
+          "gcp_bq_external"
+        ]
+      }
+    },
+    "db_read_100000": {
+      "unit": "100,000 small point reads",
+      "aws": {
+        "product": "DynamoDB Standard strongly consistent read request units",
+        "usd_per_unit": "0.0125",
+        "source_ids": [
+          "aws_ddb",
+          "aws_ddb_units"
+        ]
+      },
+      "gcp": {
+        "product": "Firestore Standard document reads",
+        "usd_per_unit": "0.06",
+        "source_ids": [
+          "gcp_firestore"
+        ]
+      }
+    },
+    "db_write_100000": {
+      "unit": "100,000 small nontransactional writes",
+      "aws": {
+        "product": "DynamoDB Standard write request units",
+        "usd_per_unit": "0.0625",
+        "source_ids": [
+          "aws_ddb",
+          "aws_ddb_units"
+        ]
+      },
+      "gcp": {
+        "product": "Firestore Standard document writes",
+        "usd_per_unit": "0.18",
+        "source_ids": [
+          "gcp_firestore"
+        ]
+      }
+    },
+    "db_gib_month": {
+      "unit": "average GiB-month",
+      "aws": {
+        "product": "DynamoDB Standard table storage",
+        "usd_per_unit": "0.25",
+        "source_ids": [
+          "aws_ddb"
+        ]
+      },
+      "gcp": {
+        "product": "Firestore Standard document and index storage",
+        "usd_per_unit": "0.18",
+        "source_ids": [
+          "gcp_firestore"
+        ]
+      }
+    },
+    "ipv4_hours": {
+      "unit": "public IPv4-hour",
+      "aws": {
+        "product": "EC2 in-use public IPv4",
+        "usd_per_unit": "0.005",
+        "source_ids": [
+          "aws_ipv4"
+        ]
+      },
+      "gcp": {
+        "product": "In-use external IPv4 on standard VM",
+        "usd_per_unit": "0.005",
+        "source_ids": [
+          "gcp_vpc"
+        ]
+      }
+    },
+    "egress_gib": {
+      "unit": "GiB of internet egress to North America",
+      "aws": {
+        "product": "EC2 internet egress first paid band",
+        "usd_per_unit": "0.09",
+        "source_ids": [
+          "aws_egress"
+        ]
+      },
+      "gcp": {
+        "product": "VPC Premium Tier North America first paid band",
+        "usd_per_unit": "0.12",
+        "source_ids": [
+          "gcp_vpc"
+        ]
+      }
+    },
+    "logs_ingest_gib": {
+      "unit": "GiB of app logs ingested",
+      "aws": {
+        "product": "CloudWatch Logs Standard ingestion",
+        "usd_per_unit": "0.50",
+        "source_ids": [
+          "aws_logs"
+        ]
+      },
+      "gcp": {
+        "product": "Cloud Logging ingestion into a storage bucket with up to 30 days retention",
+        "usd_per_unit": "0.50",
+        "source_ids": [
+          "gcp_logs"
+        ]
+      }
+    },
+    "logs_retained_gib_month": {
+      "unit": "average GiB-month retained",
+      "aws": {
+        "product": "CloudWatch Logs Standard archived storage",
+        "usd_per_unit": "0.03",
+        "source_ids": [
+          "aws_logs"
+        ]
+      },
+      "gcp": {
+        "product": "Cloud Logging retained for up to 30 days, included in ingestion",
+        "usd_per_unit": "0",
+        "source_ids": [
+          "gcp_logs"
+        ]
+      }
+    },
+    "monitoring_custom_metrics": {
+      "unit": "Provider-specific monitoring unit",
+      "aws": {
+        "product": "CloudWatch custom metrics",
+        "unit": "metric-month, prorated across published metric-hours",
+        "usd_per_unit": "0.30",
+        "source_ids": [
+          "aws_logs",
+          "aws_cloudwatch_proration"
+        ]
+      },
+      "gcp": {
+        "product": "Cloud Monitoring custom scalar metric ingestion",
+        "unit": "MiB of scalar metric data",
+        "usd_per_unit": "0.258",
+        "source_ids": [
+          "gcp_monitoring"
+        ]
+      }
+    },
+    "monitoring_standard_alarm": {
+      "unit": "Alarm-month or alert-policy-month",
+      "aws": {
+        "product": "CloudWatch one-metric standard-resolution alarm",
+        "unit": "alarm-metric-month, prorated across hours the alarm exists",
+        "usd_per_unit": "0.10",
+        "source_ids": [
+          "aws_logs",
+          "aws_cloudwatch_proration"
+        ]
+      },
+      "gcp": {
+        "product": "Cloud Monitoring one metric alert policy at currently effective rate",
+        "unit": "policy-month",
+        "usd_per_unit": "0",
+        "source_ids": [
+          "gcp_monitoring"
+        ]
+      }
+    },
+    "monitoring_metric_write_requests": {
+      "unit": "1,000 metric write API requests",
+      "aws": {
+        "product": "CloudWatch PutMetricData",
+        "usd_per_unit": "0.01",
+        "source_ids": [
+          "aws_logs"
+        ]
+      },
+      "gcp": {
+        "product": "Cloud Monitoring metric write API",
+        "usd_per_unit": "0",
+        "source_ids": [
+          "gcp_monitoring"
+        ]
+      }
+    }
+  },
+  "standing_allowances_used_in_secondary_estimate": {
+    "aws": {
+      "db_gib_month": {
+        "allowance": 25,
+        "unit": "GiB-month of Standard table storage",
+        "source_ids": [
+          "aws_ddb"
+        ]
+      },
+      "egress_gib": {
+        "allowance": 100,
+        "unit": "GiB/month across eligible AWS services and regions",
+        "source_ids": [
+          "aws_egress"
+        ]
+      },
+      "logs_ingest_gib": {
+        "allowance": 5,
+        "unit": "GiB/month, assumed available",
+        "source_ids": [
+          "aws_logs"
+        ]
+      },
+      "logs_retained_gib_month": {
+        "allowance": 5,
+        "unit": "GiB-month, assumed available",
+        "source_ids": [
+          "aws_logs"
+        ]
+      },
+      "monitoring_custom_metrics": {
+        "allowance": 10,
+        "unit": "custom metrics or detailed monitoring metrics per month",
+        "source_ids": [
+          "aws_logs"
+        ]
+      },
+      "monitoring_standard_alarm": {
+        "allowance": 10,
+        "unit": "standard direct-metric alarm metrics per month",
+        "source_ids": [
+          "aws_logs"
+        ]
+      },
+      "monitoring_metric_write_requests": {
+        "allowance": 1000,
+        "unit": "thousands of eligible CloudWatch API calls per month",
+        "source_ids": [
+          "aws_logs"
+        ]
+      }
+    },
+    "gcp": {
+      "object_gib_month": {
+        "allowance": 5,
+        "unit": "GiB-month",
+        "source_ids": [
+          "gcp_gcs_free"
+        ]
+      },
+      "object_write_list_1000": {
+        "allowance": 5,
+        "unit": "thousand requests/month in eligible regions",
+        "source_ids": [
+          "gcp_gcs_free"
+        ]
+      },
+      "object_read_1000": {
+        "allowance": 50,
+        "unit": "thousand requests/month in eligible regions",
+        "source_ids": [
+          "gcp_gcs_free"
+        ]
+      },
+      "query_tib": {
+        "allowance": 1,
+        "unit": "TiB/month",
+        "source_ids": [
+          "gcp_bq"
+        ]
+      },
+      "db_read_100000": {
+        "allowance": 50000,
+        "unit": "document reads/day on one eligible database per project",
+        "source_ids": [
+          "gcp_firestore"
+        ]
+      },
+      "db_write_100000": {
+        "allowance": 20000,
+        "unit": "document writes/day on one eligible database per project",
+        "source_ids": [
+          "gcp_firestore"
+        ]
+      },
+      "db_gib_month": {
+        "allowance": 1,
+        "unit": "GiB-month on one eligible database per project",
+        "source_ids": [
+          "gcp_firestore"
+        ]
+      },
+      "egress_gib": {
+        "allowance": 1,
+        "unit": "GiB/month VPC North America Premium Tier",
+        "source_ids": [
+          "gcp_vpc"
+        ]
+      },
+      "logs_ingest_gib": {
+        "allowance": 50,
+        "unit": "GiB per project/month",
+        "source_ids": [
+          "gcp_logs"
+        ]
+      },
+      "monitoring_custom_metrics": {
+        "allowance": 150,
+        "unit": "MiB/month of metrics metered by bytes per billing account",
+        "source_ids": [
+          "gcp_monitoring"
+        ]
+      }
+    }
+  },
+  "scenarios": {
+    "focused_four_weeks": {
+      "description": "Four-week focused course project, modeled as one storage billing month. The VM serves and runs jobs for 160 combined hours, or 40 hours/week.",
+      "assumed_days_with_db_activity": 20,
+      "units_by_line_item": {
+        "vm_hours": 160.0,
+        "disk_gib_month": 30.0,
+        "object_gib_month": 20.0,
+        "object_write_list_1000": 1.0,
+        "object_read_1000": 10.0,
+        "query_tib": 0.09765625,
+        "db_read_100000": 1.0,
+        "db_write_100000": 0.1,
+        "db_gib_month": 0.1,
+        "ipv4_hours": 160.0,
+        "egress_gib": 1.0,
+        "logs_ingest_gib": 0.1,
+        "logs_retained_gib_month": 0.1
+      },
+      "estimates": {
+        "aws": {
+          "line_items_usd": {
+            "vm_hours": {
+              "before_allowances": 6.69,
+              "after_documented_allowances": 6.69
+            },
+            "disk_gib_month": {
+              "before_allowances": 2.4,
+              "after_documented_allowances": 2.4
+            },
+            "object_gib_month": {
+              "before_allowances": 0.46,
+              "after_documented_allowances": 0.46
+            },
+            "object_write_list_1000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "object_read_1000": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "query_tib": {
+              "before_allowances": 0.49,
+              "after_documented_allowances": 0.49
+            },
+            "db_read_100000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "db_write_100000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "db_gib_month": {
+              "before_allowances": 0.03,
+              "after_documented_allowances": 0.0
+            },
+            "ipv4_hours": {
+              "before_allowances": 0.8,
+              "after_documented_allowances": 0.8
+            },
+            "egress_gib": {
+              "before_allowances": 0.09,
+              "after_documented_allowances": 0.0
+            },
+            "logs_ingest_gib": {
+              "before_allowances": 0.05,
+              "after_documented_allowances": 0.0
+            },
+            "logs_retained_gib_month": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_custom_metrics": {
+              "before_allowances": 0.26,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_standard_alarm": {
+              "before_allowances": 0.1,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_metric_write_requests": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            }
+          },
+          "one_period_usd": {
+            "before_allowances": 11.4,
+            "after_documented_allowances": 10.86
+          },
+          "monitoring_excluding_log_ingest_and_storage_usd": {
+            "before_allowances": 0.36,
+            "after_documented_allowances": 0.0
+          },
+          "one_period_usd_using_0_0416_ec2": {
+            "before_allowances": 11.36,
+            "after_documented_allowances": 10.83
+          }
+        },
+        "gcp": {
+          "line_items_usd": {
+            "vm_hours": {
+              "before_allowances": 5.36,
+              "after_documented_allowances": 5.36
+            },
+            "disk_gib_month": {
+              "before_allowances": 3.0,
+              "after_documented_allowances": 3.0
+            },
+            "object_gib_month": {
+              "before_allowances": 0.4,
+              "after_documented_allowances": 0.3
+            },
+            "object_write_list_1000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.0
+            },
+            "object_read_1000": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "query_tib": {
+              "before_allowances": 0.61,
+              "after_documented_allowances": 0.0
+            },
+            "db_read_100000": {
+              "before_allowances": 0.06,
+              "after_documented_allowances": 0.0
+            },
+            "db_write_100000": {
+              "before_allowances": 0.02,
+              "after_documented_allowances": 0.0
+            },
+            "db_gib_month": {
+              "before_allowances": 0.02,
+              "after_documented_allowances": 0.0
+            },
+            "ipv4_hours": {
+              "before_allowances": 0.8,
+              "after_documented_allowances": 0.8
+            },
+            "egress_gib": {
+              "before_allowances": 0.12,
+              "after_documented_allowances": 0.0
+            },
+            "logs_ingest_gib": {
+              "before_allowances": 0.05,
+              "after_documented_allowances": 0.0
+            },
+            "logs_retained_gib_month": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_custom_metrics": {
+              "before_allowances": 0.08,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_standard_alarm": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_metric_write_requests": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            }
+          },
+          "one_period_usd": {
+            "before_allowances": 10.52,
+            "after_documented_allowances": 9.46
+          },
+          "monitoring_excluding_log_ingest_and_storage_usd": {
+            "before_allowances": 0.08,
+            "after_documented_allowances": 0.0
+          }
+        }
+      },
+      "comparison_log_retention_days": 30,
+      "billing_month_hours_used_for_monitoring": 730,
+      "assumed_metric_emission_hours": 160,
+      "assumed_alarm_hours": 730,
+      "assumed_metric_write_api_requests": 100,
+      "monitoring_units_by_provider": {
+        "aws": {
+          "monitoring_custom_metrics": 0.8767123287671232,
+          "monitoring_standard_alarm": 1.0,
+          "monitoring_metric_write_requests": 0.1
+        },
+        "gcp": {
+          "monitoring_custom_metrics": 0.29296875,
+          "monitoring_standard_alarm": 1.0,
+          "monitoring_metric_write_requests": 0.1
+        }
+      }
+    },
+    "extended_month": {
+      "description": "One always-on VM, 100 daily users and 730 running hours in a representative month. Usage estimates assume 30 days of traffic.",
+      "assumed_days_with_db_activity": 30,
+      "units_by_line_item": {
+        "vm_hours": 730.0,
+        "disk_gib_month": 30.0,
+        "object_gib_month": 100.0,
+        "object_write_list_1000": 10.0,
+        "object_read_1000": 100.0,
+        "query_tib": 1.0,
+        "db_read_100000": 10.0,
+        "db_write_100000": 1.0,
+        "db_gib_month": 1.0,
+        "ipv4_hours": 730.0,
+        "egress_gib": 10.0,
+        "logs_ingest_gib": 1.0,
+        "logs_retained_gib_month": 1.0
+      },
+      "estimates": {
+        "aws": {
+          "line_items_usd": {
+            "vm_hours": {
+              "before_allowances": 30.51,
+              "after_documented_allowances": 30.51
+            },
+            "disk_gib_month": {
+              "before_allowances": 2.4,
+              "after_documented_allowances": 2.4
+            },
+            "object_gib_month": {
+              "before_allowances": 2.3,
+              "after_documented_allowances": 2.3
+            },
+            "object_write_list_1000": {
+              "before_allowances": 0.05,
+              "after_documented_allowances": 0.05
+            },
+            "object_read_1000": {
+              "before_allowances": 0.04,
+              "after_documented_allowances": 0.04
+            },
+            "query_tib": {
+              "before_allowances": 5.0,
+              "after_documented_allowances": 5.0
+            },
+            "db_read_100000": {
+              "before_allowances": 0.13,
+              "after_documented_allowances": 0.13
+            },
+            "db_write_100000": {
+              "before_allowances": 0.06,
+              "after_documented_allowances": 0.06
+            },
+            "db_gib_month": {
+              "before_allowances": 0.25,
+              "after_documented_allowances": 0.0
+            },
+            "ipv4_hours": {
+              "before_allowances": 3.65,
+              "after_documented_allowances": 3.65
+            },
+            "egress_gib": {
+              "before_allowances": 0.9,
+              "after_documented_allowances": 0.0
+            },
+            "logs_ingest_gib": {
+              "before_allowances": 0.5,
+              "after_documented_allowances": 0.0
+            },
+            "logs_retained_gib_month": {
+              "before_allowances": 0.03,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_custom_metrics": {
+              "before_allowances": 1.2,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_standard_alarm": {
+              "before_allowances": 0.1,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_metric_write_requests": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            }
+          },
+          "one_period_usd": {
+            "before_allowances": 47.12,
+            "after_documented_allowances": 44.14
+          },
+          "monitoring_excluding_log_ingest_and_storage_usd": {
+            "before_allowances": 1.3,
+            "after_documented_allowances": 0.0
+          },
+          "one_period_usd_using_0_0416_ec2": {
+            "before_allowances": 46.98,
+            "after_documented_allowances": 44.0
+          },
+          "one_year_usd": {
+            "before_allowances": 565.47,
+            "after_documented_allowances": 529.7
+          },
+          "three_years_usd": {
+            "before_allowances": 1696.41,
+            "after_documented_allowances": 1589.09
+          }
+        },
+        "gcp": {
+          "line_items_usd": {
+            "vm_hours": {
+              "before_allowances": 24.46,
+              "after_documented_allowances": 24.46
+            },
+            "disk_gib_month": {
+              "before_allowances": 3.0,
+              "after_documented_allowances": 3.0
+            },
+            "object_gib_month": {
+              "before_allowances": 2.0,
+              "after_documented_allowances": 1.9
+            },
+            "object_write_list_1000": {
+              "before_allowances": 0.05,
+              "after_documented_allowances": 0.03
+            },
+            "object_read_1000": {
+              "before_allowances": 0.04,
+              "after_documented_allowances": 0.02
+            },
+            "query_tib": {
+              "before_allowances": 6.25,
+              "after_documented_allowances": 0.0
+            },
+            "db_read_100000": {
+              "before_allowances": 0.6,
+              "after_documented_allowances": 0.0
+            },
+            "db_write_100000": {
+              "before_allowances": 0.18,
+              "after_documented_allowances": 0.0
+            },
+            "db_gib_month": {
+              "before_allowances": 0.18,
+              "after_documented_allowances": 0.0
+            },
+            "ipv4_hours": {
+              "before_allowances": 3.65,
+              "after_documented_allowances": 3.65
+            },
+            "egress_gib": {
+              "before_allowances": 1.2,
+              "after_documented_allowances": 1.08
+            },
+            "logs_ingest_gib": {
+              "before_allowances": 0.5,
+              "after_documented_allowances": 0.0
+            },
+            "logs_retained_gib_month": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_custom_metrics": {
+              "before_allowances": 0.34,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_standard_alarm": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_metric_write_requests": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            }
+          },
+          "one_period_usd": {
+            "before_allowances": 42.45,
+            "after_documented_allowances": 34.13
+          },
+          "monitoring_excluding_log_ingest_and_storage_usd": {
+            "before_allowances": 0.34,
+            "after_documented_allowances": 0.0
+          },
+          "one_year_usd": {
+            "before_allowances": 509.45,
+            "after_documented_allowances": 409.61
+          },
+          "three_years_usd": {
+            "before_allowances": 1528.35,
+            "after_documented_allowances": 1228.83
+          }
+        }
+      },
+      "comparison_log_retention_days": 30,
+      "billing_month_hours_used_for_monitoring": 730,
+      "assumed_metric_emission_hours": 730,
+      "assumed_alarm_hours": 730,
+      "assumed_metric_write_api_requests": 100,
+      "monitoring_units_by_provider": {
+        "aws": {
+          "monitoring_custom_metrics": 4.0,
+          "monitoring_standard_alarm": 1.0,
+          "monitoring_metric_write_requests": 0.1
+        },
+        "gcp": {
+          "monitoring_custom_metrics": 1.336669921875,
+          "monitoring_standard_alarm": 1.0,
+          "monitoring_metric_write_requests": 0.1
+        }
+      }
+    },
+    "aws_seven_day_execution_budget": {
+      "description": "Seven-day AWS operating budget for the authorized course deployment. The GCP column is an illustrative equivalent for comparison. This is a planning estimate conditional on the modeled usage and cleanup, with no measured project billing attributed.",
+      "authorized_aws_execution_budget_usd": 10.0,
+      "assumed_days_with_db_activity": 7,
+      "comparison_log_retention_days": 7,
+      "billing_month_hours_used_for_monitoring": 720,
+      "assumed_metric_emission_hours": 168,
+      "assumed_alarm_hours": 168,
+      "assumed_metric_write_api_requests": 100,
+      "assumptions": [
+        "24 total running compute and ephemeral public IPv4 hours during seven calendar days. The 30 GiB gp3 volume and up to 20 GiB of S3 Standard objects are budgeted for the full seven days at 7/30 of a billing month, including when the VM is stopped.",
+        "1 GiB of application logs ingested is a planning ceiling. The log retention configuration is seven days. The AWS archive estimate holds up to 1 GiB for seven days and uses 7/30 GiB-month, independent of ingestion and with no assumed compression.",
+        "All four CloudWatch custom series are budgeted for up to 168 hourly publication periods for a conservative limit. Actual SDK publication is job-driven. The standard alarm exists for 168 hours in this estimate and continues to bill if retained longer.",
+        "100 GiB of aggregate Athena billed scan is a planning allowance and may be substantially above actual usage. The configured workgroup sets a separate 2,000,000,000-byte per-query limit. Neither the 100 GiB aggregate assumption nor the dollar model is a hard enforced spend cap.",
+        "The eight-day raw archive measured 17,399,028,040 bytes. The 20 GiB stored footprint and 100 GiB SQL scan budget are planning inputs. Project-attributable charges remain unmeasured.",
+        "Point database requests and object API requests retain the focused comparison quantities as conservative planning inputs. Estimated database storage is 0.1 GiB retained for seven days. Internet egress is 1 GiB.",
+        "Delete or account for any project disk, S3 objects, alarm, or other resources retained after the modeled seven-day period. Stopping the instance leaves some resources billable."
+      ],
+      "proration_source_ids": [
+        "aws_compute_proration",
+        "aws_ipv4",
+        "aws_disk_proration",
+        "aws_s3_proration",
+        "aws_cw_retention",
+        "aws_cloudwatch_proration",
+        "aws_athena_cutoff"
+      ],
+      "units_by_line_item": {
+        "vm_hours": 24,
+        "disk_gib_month": 7.0,
+        "object_gib_month": 4.666666666666667,
+        "object_write_list_1000": 1,
+        "object_read_1000": 10,
+        "query_tib": 0.09765625,
+        "db_read_100000": 1,
+        "db_write_100000": 0.1,
+        "db_gib_month": 0.023333333333333334,
+        "ipv4_hours": 24,
+        "egress_gib": 1,
+        "logs_ingest_gib": 1,
+        "logs_retained_gib_month": 0.23333333333333334
+      },
+      "monitoring_units_by_provider": {
+        "aws": {
+          "monitoring_custom_metrics": 0.9333333333333333,
+          "monitoring_standard_alarm": 0.23333333333333334,
+          "monitoring_metric_write_requests": 0.1
+        },
+        "gcp": {
+          "monitoring_custom_metrics": 0.3076171875,
+          "monitoring_standard_alarm": 0.23333333333333334,
+          "monitoring_metric_write_requests": 0.1
+        }
+      },
+      "estimates": {
+        "aws": {
+          "line_items_usd": {
+            "vm_hours": {
+              "before_allowances": 1.0,
+              "after_documented_allowances": 1.0
+            },
+            "disk_gib_month": {
+              "before_allowances": 0.56,
+              "after_documented_allowances": 0.56
+            },
+            "object_gib_month": {
+              "before_allowances": 0.11,
+              "after_documented_allowances": 0.11
+            },
+            "object_write_list_1000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "object_read_1000": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "query_tib": {
+              "before_allowances": 0.49,
+              "after_documented_allowances": 0.49
+            },
+            "db_read_100000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "db_write_100000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "db_gib_month": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.0
+            },
+            "ipv4_hours": {
+              "before_allowances": 0.12,
+              "after_documented_allowances": 0.12
+            },
+            "egress_gib": {
+              "before_allowances": 0.09,
+              "after_documented_allowances": 0.0
+            },
+            "logs_ingest_gib": {
+              "before_allowances": 0.5,
+              "after_documented_allowances": 0.0
+            },
+            "logs_retained_gib_month": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_custom_metrics": {
+              "before_allowances": 0.28,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_standard_alarm": {
+              "before_allowances": 0.02,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_metric_write_requests": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            }
+          },
+          "one_period_usd": {
+            "before_allowances": 3.21,
+            "after_documented_allowances": 2.31
+          },
+          "monitoring_excluding_log_ingest_and_storage_usd": {
+            "before_allowances": 0.3,
+            "after_documented_allowances": 0.0
+          },
+          "one_period_usd_using_0_0416_ec2": {
+            "before_allowances": 3.21,
+            "after_documented_allowances": 2.3
+          },
+          "modeled_headroom_before_allowances_usd": 6.79
+        },
+        "gcp": {
+          "line_items_usd": {
+            "vm_hours": {
+              "before_allowances": 0.8,
+              "after_documented_allowances": 0.8
+            },
+            "disk_gib_month": {
+              "before_allowances": 0.7,
+              "after_documented_allowances": 0.7
+            },
+            "object_gib_month": {
+              "before_allowances": 0.09,
+              "after_documented_allowances": 0.0
+            },
+            "object_write_list_1000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.0
+            },
+            "object_read_1000": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "query_tib": {
+              "before_allowances": 0.61,
+              "after_documented_allowances": 0.0
+            },
+            "db_read_100000": {
+              "before_allowances": 0.06,
+              "after_documented_allowances": 0.0
+            },
+            "db_write_100000": {
+              "before_allowances": 0.02,
+              "after_documented_allowances": 0.0
+            },
+            "db_gib_month": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "ipv4_hours": {
+              "before_allowances": 0.12,
+              "after_documented_allowances": 0.12
+            },
+            "egress_gib": {
+              "before_allowances": 0.12,
+              "after_documented_allowances": 0.0
+            },
+            "logs_ingest_gib": {
+              "before_allowances": 0.5,
+              "after_documented_allowances": 0.0
+            },
+            "logs_retained_gib_month": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_custom_metrics": {
+              "before_allowances": 0.08,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_standard_alarm": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_metric_write_requests": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            }
+          },
+          "one_period_usd": {
+            "before_allowances": 3.12,
+            "after_documented_allowances": 1.62
+          },
+          "monitoring_excluding_log_ingest_and_storage_usd": {
+            "before_allowances": 0.08,
+            "after_documented_allowances": 0.0
+          }
+        }
+      }
+    },
+    "aws_seven_day_execution_budget_elastic_ip_proposed": {
+      "description": "Approved and selected fixed public IPv4 variant of the seven-day AWS execution scenario. The Elastic IP is associated and HTTPS certificate setup was in progress as of the status timestamp. This remains a planning estimate.",
+      "authorized_aws_execution_budget_usd": 10.0,
+      "assumed_days_with_db_activity": 7,
+      "comparison_log_retention_days": 7,
+      "billing_month_hours_used_for_monitoring": 720,
+      "assumed_metric_emission_hours": 168,
+      "assumed_alarm_hours": 168,
+      "assumed_metric_write_api_requests": 100,
+      "assumptions": [
+        "24 total running compute hours during seven calendar days. The selected Elastic IP replaces the automatically assigned IPv4 in the earlier plan and is budgeted for all 168 hours. The 30 GiB gp3 volume and up to 20 GiB of S3 Standard objects are budgeted for the full seven days at 7/30 of a billing month.",
+        "1 GiB of application logs ingested is a planning ceiling. The log retention configuration is seven days. The AWS archive estimate holds up to 1 GiB for seven days and uses 7/30 GiB-month, independent of ingestion and with no assumed compression.",
+        "All four CloudWatch custom series are budgeted for up to 168 hourly publication periods for a conservative limit. Actual SDK publication is job-driven. The standard alarm exists for 168 hours in this estimate and continues to bill if retained longer.",
+        "100 GiB of aggregate Athena billed scan is a planning allowance and may be substantially above actual usage. The configured workgroup sets a separate 2,000,000,000-byte per-query limit. Neither the 100 GiB aggregate assumption nor the dollar model is a hard enforced spend cap.",
+        "The eight-day raw archive measured 17,399,028,040 bytes. The 20 GiB stored footprint and 100 GiB SQL scan budget are planning inputs. Project-attributable charges remain unmeasured.",
+        "Point database requests and object API requests retain the focused comparison quantities as conservative planning inputs. Estimated database storage is 0.1 GiB retained for seven days. Internet egress is 1 GiB.",
+        "Delete or account for any project disk, S3 objects, alarm, or other resources retained after the modeled seven-day period. Stopping the instance leaves some resources billable.",
+        "The Elastic IP accrues AWS public IPv4 charges while held, including while the VM is stopped. The seven-day retention period is a planning assumption and does not schedule release. Charges accrue until the address is released."
+      ],
+      "proration_source_ids": [
+        "aws_compute_proration",
+        "aws_ipv4",
+        "aws_disk_proration",
+        "aws_s3_proration",
+        "aws_cw_retention",
+        "aws_cloudwatch_proration",
+        "aws_athena_cutoff"
+      ],
+      "units_by_line_item": {
+        "vm_hours": 24,
+        "disk_gib_month": 7.0,
+        "object_gib_month": 4.666666666666667,
+        "object_write_list_1000": 1,
+        "object_read_1000": 10,
+        "query_tib": 0.09765625,
+        "db_read_100000": 1,
+        "db_write_100000": 0.1,
+        "db_gib_month": 0.023333333333333334,
+        "ipv4_hours": 168,
+        "egress_gib": 1,
+        "logs_ingest_gib": 1,
+        "logs_retained_gib_month": 0.23333333333333334
+      },
+      "monitoring_units_by_provider": {
+        "aws": {
+          "monitoring_custom_metrics": 0.9333333333333333,
+          "monitoring_standard_alarm": 0.23333333333333334,
+          "monitoring_metric_write_requests": 0.1
+        }
+      },
+      "estimates": {
+        "aws": {
+          "line_items_usd": {
+            "vm_hours": {
+              "before_allowances": 1.0,
+              "after_documented_allowances": 1.0
+            },
+            "disk_gib_month": {
+              "before_allowances": 0.56,
+              "after_documented_allowances": 0.56
+            },
+            "object_gib_month": {
+              "before_allowances": 0.11,
+              "after_documented_allowances": 0.11
+            },
+            "object_write_list_1000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "object_read_1000": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            },
+            "query_tib": {
+              "before_allowances": 0.49,
+              "after_documented_allowances": 0.49
+            },
+            "db_read_100000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "db_write_100000": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.01
+            },
+            "db_gib_month": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.0
+            },
+            "ipv4_hours": {
+              "before_allowances": 0.84,
+              "after_documented_allowances": 0.84
+            },
+            "egress_gib": {
+              "before_allowances": 0.09,
+              "after_documented_allowances": 0.0
+            },
+            "logs_ingest_gib": {
+              "before_allowances": 0.5,
+              "after_documented_allowances": 0.0
+            },
+            "logs_retained_gib_month": {
+              "before_allowances": 0.01,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_custom_metrics": {
+              "before_allowances": 0.28,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_standard_alarm": {
+              "before_allowances": 0.02,
+              "after_documented_allowances": 0.0
+            },
+            "monitoring_metric_write_requests": {
+              "before_allowances": 0.0,
+              "after_documented_allowances": 0.0
+            }
+          },
+          "one_period_usd": {
+            "before_allowances": 3.93,
+            "after_documented_allowances": 3.03
+          },
+          "monitoring_excluding_log_ingest_and_storage_usd": {
+            "before_allowances": 0.3,
+            "after_documented_allowances": 0.0
+          },
+          "one_period_usd_using_0_0416_ec2": {
+            "before_allowances": 3.93,
+            "after_documented_allowances": 3.02
+          },
+          "modeled_headroom_before_allowances_usd": 6.07
+        }
+      },
+      "deployment_status": "approved_selected_elastic_ip_associated_public_https_checked",
+      "deployment_status_observed_at": "2026-12-14T21:32:59.920684+00:00",
+      "compared_to_scenario": "aws_seven_day_execution_budget",
+      "incremental_public_ipv4_usd": 0.72
+    }
+  },
+  "sources": {
+    "aws_t3": {
+      "title": "Amazon EC2 T3",
+      "url": "https://aws.amazon.com/ec2/instance-types/t3/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_t3_alt": {
+      "title": "AWS Prescriptive Guidance instance prices",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/optimize-costs-microsoft-workloads/right-size-selection.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_price_precedence": {
+      "title": "AWS Price List usage and billing precedence",
+      "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/price-changes.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_ebs": {
+      "title": "Amazon EBS general-purpose SSD pricing and features",
+      "url": "https://aws.amazon.com/ebs/features/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_s3": {
+      "title": "AWS S3 Standard example price and requests",
+      "url": "https://docs.aws.amazon.com/solutions/latest/automated-security-response-on-aws/cost.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_athena": {
+      "title": "Amazon Athena per-scan pricing",
+      "url": "https://aws.amazon.com/athena/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_athena_units": {
+      "title": "AWS Athena observability guide uses 1024 to the fourth power to convert bytes for scan cost",
+      "url": "https://aws.amazon.com/blogs/big-data/amazon-athena-introduces-system-tables-for-query-execution-observability/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_ddb": {
+      "title": "Amazon DynamoDB Standard on-demand pricing example",
+      "url": "https://aws.amazon.com/dynamodb/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_ddb_units": {
+      "title": "DynamoDB read and write request units",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_ipv4": {
+      "title": "Amazon VPC public IPv4 pricing",
+      "url": "https://aws.amazon.com/vpc/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_egress": {
+      "title": "Amazon EC2 On-Demand internet data transfer pricing",
+      "url": "https://aws.amazon.com/ec2/pricing/on-demand/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_logs": {
+      "title": "Amazon CloudWatch Logs standard ingestion and archival pricing examples",
+      "url": "https://aws.amazon.com/cloudwatch/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_catalog": {
+      "title": "AWS Glue Data Catalog allowances",
+      "url": "https://aws.amazon.com/glue/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_e2": {
+      "title": "Compute Engine E2 shared-core regional table, South Carolina",
+      "url": "https://cloud.google.com/products/compute/pricing/general-purpose?hl=en",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_e2_shared": {
+      "title": "Google Cloud shared-core machine family performance",
+      "url": "https://docs.cloud.google.com/compute/docs/general-purpose-machines#e2_shared-core_machine_types",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_pd": {
+      "title": "Compute Engine balanced zonal Persistent Disk provisioned space, South Carolina",
+      "url": "https://cloud.google.com/compute/disks-image-pricing?hl=en",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_gcs": {
+      "title": "Cloud Storage us-east1 pricing example including Class A and B",
+      "url": "https://cloud.google.com/storage/pricing-examples",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_gcs_free": {
+      "title": "Cloud Storage regional standing free usage limits",
+      "url": "https://cloud.google.com/storage/pricing#cloud-storage-always-free",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_bq": {
+      "title": "BigQuery on-demand regional query pricing, South Carolina",
+      "url": "https://cloud.google.com/bigquery/pricing?hl=en",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_bq_external": {
+      "title": "BigQuery Cloud Storage external tables and co-location",
+      "url": "https://docs.cloud.google.com/bigquery/docs/external-data-cloud-storage",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_firestore": {
+      "title": "Firestore Standard on-demand regional table, South Carolina",
+      "url": "https://cloud.google.com/firestore/pricing?hl=en",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_vpc": {
+      "title": "Google Cloud in-use IPv4 and Premium Tier public internet data transfer",
+      "url": "https://cloud.google.com/vpc/pricing",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_logs": {
+      "title": "Cloud Logging ingestion and retention pricing",
+      "url": "https://cloud.google.com/products/observability/pricing",
+      "checked_on": "2026-12-14"
+    },
+    "aws_cloudwatch_proration": {
+      "title": "Amazon CloudWatch custom metrics and alarms are metered by the hour",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_billing.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_cw_retention": {
+      "title": "CloudWatch Logs retention and archival billing cutoff",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_compute_proration": {
+      "title": "EC2 running-state per-second billing and one-minute minimum",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_disk_proration": {
+      "title": "EBS gp3 per-second proration and one-minute minimum",
+      "url": "https://aws.amazon.com/ebs/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_s3_proration": {
+      "title": "S3 storage cost depends on retained duration and stored volume",
+      "url": "https://aws.amazon.com/s3/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_athena_cutoff": {
+      "title": "Athena workgroup query usage controls",
+      "url": "https://docs.aws.amazon.com/athena/latest/ug/workgroups-control-limits.html",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_monitoring": {
+      "title": "Cloud Monitoring ingestion, scalar data pricing, and alerting effective dates",
+      "url": "https://cloud.google.com/products/observability/pricing#cloud-monitoring",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_logging_retention": {
+      "title": "Google Cloud Logging retention configuration and fees",
+      "url": "https://cloud.google.com/logging/quotas#logs_retention_periods",
+      "checked_on": "2026-12-14"
+    },
+    "aws_t3_unlimited_pricing": {
+      "title": "Amazon EC2 On-Demand pricing, T3 Linux Unlimited surplus CPU credit rate",
+      "url": "https://aws.amazon.com/ec2/pricing/on-demand/",
+      "checked_on": "2026-12-14"
+    },
+    "aws_t3_unlimited_billing": {
+      "title": "Amazon EC2 Unlimited mode for burstable performance instances",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode.html",
+      "checked_on": "2026-12-14"
+    },
+    "aws_alb": {
+      "title": "Elastic Load Balancing pricing, Application Load Balancer US East examples",
+      "url": "https://aws.amazon.com/elasticloadbalancing/pricing/",
+      "checked_on": "2026-12-14"
+    },
+    "gcp_lb": {
+      "title": "Google Cloud network pricing, external Application Load Balancers",
+      "url": "https://cloud.google.com/vpc/network-pricing",
+      "checked_on": "2026-12-14"
+    }
+  },
+  "monitoring_design": {
+    "aws": {
+      "custom_metrics": [
+        "CollectionSuccess via SDK",
+        "JobDuration via SDK",
+        "JobFailure via SDK",
+        "APIError via log metric filter"
+      ],
+      "standard_alarm": "One 60-second direct-metric alarm on JobFailure. Alerts are represented by alarm state with no notification destination.",
+      "configured_log_retention_days": 7,
+      "log_groups": [
+        "/radar/jobs",
+        "/radar/web"
+      ],
+      "repo_evidence": [
+        "radar/jobs.py",
+        "infra/monitor.py",
+        "infra/install-host.sh"
+      ],
+      "billing_notes": "A distinct dimension combination is a distinct series. The comparison uses one dimension combination per metric and assumes at most four series publish in each modeled emission hour. Alarm charges run during every hour the alarm exists, including when the VM is stopped. Metric publication is sparse in the application, so the monitoring upper bounds can exceed usage."
+    },
+    "gcp": {
+      "equivalent": "Three scalar custom metrics for job success, duration and failure, one user-defined logs-based scalar counter for API errors, and one threshold alert policy on the failure metric.",
+      "modeled_scalar_bytes_per_sample": 8,
+      "modeled_samples_per_series_per_minute": 1,
+      "billing_notes": "The gross comparison prices scalar bytes at the first paid unit rate. Modeled ingestion is below the 150 MiB/month allowance when that allowance is available. The GCP metric write API and console views are free. No paid read API clients are assumed.",
+      "future_alerting_earliest_effective_date": "2027-09-01",
+      "future_alerting_usd_per_metric_reference_month": "0.35",
+      "future_alerting_usd_per_million_points_returned": "0.50",
+      "future_alerting_estimate_one_reference_one_point_every_30_seconds_730_hours_usd": 0.39,
+      "future_alerting_budget_note": "The published launch date is no sooner than September 1, 2027. Once enabled, add about $0.39 per month if one metric reference returns one point every 30 seconds for all 730 hours. The 12- and 36-month constant-rate totals use the currently effective rate. For a January 2027 start and launch on the earliest date, the illustrative additions are $1.58 in the first year and $11.03 over three years."
+    }
+  },
+  "execution_budget_adjustments": {
+    "temporary_t3_unlimited_historical_etl": {
+      "applies_to_scenario": "aws_seven_day_execution_budget_elastic_ip_proposed",
+      "status": "verified_standard_restored",
+      "enabled_at": "2026-12-14T20:39:53.546452Z",
+      "automatic_standard_reset_scheduled_for": "2026-12-14T22:39:49Z",
+      "restoration_observation": {
+        "observed_at_utc_approx": "2026-12-14T21:13:00Z",
+        "observed_credit_mode": "standard",
+        "verification": "EC2 DescribeInstanceCreditSpecifications confirmed standard after starting radar-credit-reset.service.",
+        "reset_timer_status": "disabled_after_manual_restore",
+        "ssm_command_id": "b106e67d-3bdb-4c34-9c85-6bfe92b38eaf",
+        "ssm_overall_status": "Failed",
+        "ssm_failure_context": "The credit reset and timer disable completed. The later historical.json read raised FileNotFoundError while Athena result pagination was still in progress. A separate explicit EC2 read confirmed credit mode standard."
+      },
+      "trigger_observations": {
+        "credit_mode": "standard",
+        "cpu_utilization_pct": 20.0,
+        "cpu_credit_balance_approx": 0,
+        "interpretation": "Historical ETL was running at the T3 baseline with its CPU credit balance effectively exhausted."
+      },
+      "planned_max_unlimited_minutes": 120,
+      "restore_plan": "A persistent automatic return to Standard was installed for the end of the temporary window. The manual restore completed before the deadline and the reset timer was disabled.",
+      "capacity_baseline_vcpu": 0.4,
+      "max_cpu_draw_vcpu": 2,
+      "surplus_vcpu_hour_rate_usd": "0.05",
+      "modeled_surplus_vcpu_hours": 3.2,
+      "modeled_surplus_usd_at_full_utilization": 0.16,
+      "timing_margin_usd": 0.04,
+      "line_items_usd": {
+        "temporary_t3_unlimited_cpu_reserve": {
+          "before_allowances": 0.2,
+          "after_documented_allowances": 0.2
+        }
+      },
+      "one_period_usd": {
+        "before_allowances": 4.13,
+        "after_documented_allowances": 3.23
+      },
+      "modeled_headroom_before_allowances_usd": 5.87,
+      "runtime_and_ip_assumption": "The burst is part of the existing modeled 24 running VM hours. The selected Elastic IP remains budgeted for 168 hours and remains billable until released. Additional running time or longer IP retention would increase the estimate.",
+      "actual_surplus_cpu_charges_usd": null,
+      "status_note": "Actual billed CPU credit costs remain unmeasured. The conservative CPU reserve remains in the seven-day planning estimate. This reserve establishes no automated spend cap. The four-week and extended comparisons continue to use Standard mode.",
+      "source_ids": [
+        "aws_t3",
+        "aws_t3_unlimited_pricing",
+        "aws_t3_unlimited_billing",
+        "aws_ipv4"
+      ]
+    }
+  },
+  "growth_extension": {
+    "status": "Illustrative future design; no capacity, failover or billing validation.",
+    "regions": {
+      "aws": "us-east-1 (Northern Virginia)",
+      "gcp": "us-east1 (South Carolina)"
+    },
+    "currency": "USD",
+    "basis": "Gross public on-demand rates before allowances, taxes, credits, commitments or inflation. Fixed prices across 36 months; pending or announced changes require repricing.",
+    "configuration": {
+      "web_vms": 2,
+      "web_zones": 2,
+      "web_hours_each_per_month": 730,
+      "batch_vms": 1,
+      "batch_hours_per_day": 2,
+      "traffic_days_per_month": 30,
+      "persistent_boot_disk_gib_each": 30,
+      "vm_skus": {
+        "aws": "t3.medium in Standard mode",
+        "gcp": "e2-medium shared-core"
+      },
+      "load_balancers": {
+        "aws": "One two-AZ internet-facing Application Load Balancer, EC2 targets",
+        "gcp": "One global external Application Load Balancer with one forwarding rule, both web backends in us-east1"
+      },
+      "ipv4": "Both web VMs and the batch VM use ephemeral public addresses for outbound SDK and management traffic. Web inbound is restricted to the load balancer and health probes. The stopped worker releases its ephemeral address. Two AWS ALB addresses accrue hourly charges. The static Google frontend address assigned to the forwarding rule is exempt."
+    },
+    "demand": {
+      "users_daily": 1000,
+      "board_page_requests_per_user_day": 50,
+      "requests_per_month": 1500000,
+      "visible_rows_per_request": 20,
+      "visible_rows_per_month": 30000000,
+      "board_item_kib": 1,
+      "request_kib_total": 1,
+      "response_kib_total": 50,
+      "response_gib_per_month": 71.52557373046875,
+      "request_gib_per_month": 1.430511474609375,
+      "aws_processed_decimal_gb_per_month": 78.336,
+      "database": "One current pointer read (up to 4 KiB) and a full board page of 20 items plus one pagination lookahead. Same access pattern for both providers. AWS strongly consistent Query rounds the 21 KiB aggregate to 6 units; GetItem uses 1. Firestore reads 21 row documents plus 1 pointer. Assumes a single board range with no extra billed index-entry scan. Excludes separate status requests and older-version lookups.",
+      "aws_db_reads_units_month": 10500000,
+      "gcp_db_document_reads_month": 33000000,
+      "db_writes_month": 100000,
+      "db_write_item_bytes_max": 1024,
+      "rolling_window_sql_billed_tib_month": 2,
+      "sql_policy": "Fixed date-partition window and scheduled query count; older retained archive stays outside the scan.",
+      "object_write_list_ops_per_batch_day": 400,
+      "object_get_ops_per_batch_day": 4000,
+      "logs_ingested_gib_month": 2,
+      "logs_retention_days": 30,
+      "metrics": "Four application-wide series, one sample per minute each for Google; one alarm and 1,000 metric write API requests per month. No per-host metric dimensions assumed."
+    },
+    "growth_model": {
+      "month_index": "m = 1 through 36",
+      "starting_objects_gib": 100,
+      "objects_added_gib_per_month": 20,
+      "starting_db_gib": 1,
+      "db_added_gib_per_month": 0.125,
+      "retention": "No expiry. 100,000 retained 1 KiB database writes per month plus key/index/storage overhead budgeted within the 0.125 GiB increment.",
+      "average_object_gib_month_formula": "100 + 20*(m - 0.5)",
+      "average_db_gib_month_formula": "1 + 0.125*(m - 0.5)",
+      "total_object_gib_months": {
+        "first_12": 2640,
+        "first_36": 16560
+      },
+      "ending_objects_gib": {
+        "month_12": 340,
+        "month_36": 820
+      },
+      "rollup": "Each month uses its average beginning/end storage for uniform additions. Sum each unrounded monthly total; round the final result to cents."
+    },
+    "added_rates": {
+      "aws_alb_hour_usd": "0.0225",
+      "aws_alb_lcu_hour_usd": "0.008",
+      "aws_alb_processing": "At modeled steady demand one 1-second TLS connection per request or less, standard certificate key, no mTLS and fewer than ten routing rules. Processed bytes dominate: 1 decimal GB per LCU-hour for EC2 targets. Provider bills the maximum of four dimensions by hour.",
+      "aws_alb_ipv4_per_hour_each_usd": "0.005",
+      "gcp_forwarding_rule_group_hour_usd": "0.025",
+      "gcp_lb_regional_processing_per_gib_each_direction_usd": "0.008",
+      "gcp_inuse_forwarding_rule_static_ipv4_hour_usd": "0",
+      "source_ids": [
+        "aws_alb",
+        "aws_ipv4",
+        "gcp_lb",
+        "gcp_vpc",
+        "aws_ddb_units",
+        "gcp_firestore"
+      ]
+    },
+    "line_items_month_1_usd": {
+      "aws": {
+        "two_web_vms_and_batch_vm": 63.54,
+        "three_30_gib_boot_disks": 7.2,
+        "object_capacity": 2.53,
+        "object_operations": 0.11,
+        "rolling_window_sql": 10.0,
+        "database_reads_writes": 1.38,
+        "database_capacity": 0.27,
+        "public_ipv4_addresses": 14.9,
+        "load_balancer_hours": 16.43,
+        "load_balancer_processing": 0.63,
+        "internet_egress": 6.44,
+        "logs_ingestion_and_retention": 1.06,
+        "monitoring_metrics_alarm_api": 1.31
+      },
+      "gcp": {
+        "two_web_vms_and_batch_vm": 50.93,
+        "three_30_gib_boot_disks": 9.0,
+        "object_capacity": 2.2,
+        "object_operations": 0.11,
+        "rolling_window_sql": 12.5,
+        "database_reads_writes": 19.98,
+        "database_capacity": 0.19,
+        "public_ipv4_addresses": 7.6,
+        "load_balancer_hours": 18.25,
+        "load_balancer_processing": 0.58,
+        "internet_egress": 8.58,
+        "logs_ingestion_and_retention": 1.0,
+        "monitoring_metrics_alarm_api": 0.34
+      }
+    },
+    "month_by_month_usd": [
+      {
+        "month": 1,
+        "average_objects_gib": 110.0,
+        "average_db_gib": 1.0625,
+        "aws": 125.77,
+        "gcp": 131.27
+      },
+      {
+        "month": 2,
+        "average_objects_gib": 130.0,
+        "average_db_gib": 1.1875,
+        "aws": 126.26,
+        "gcp": 131.69
+      },
+      {
+        "month": 3,
+        "average_objects_gib": 150.0,
+        "average_db_gib": 1.3125,
+        "aws": 126.76,
+        "gcp": 132.11
+      },
+      {
+        "month": 4,
+        "average_objects_gib": 170.0,
+        "average_db_gib": 1.4375,
+        "aws": 127.25,
+        "gcp": 132.54
+      },
+      {
+        "month": 5,
+        "average_objects_gib": 190.0,
+        "average_db_gib": 1.5625,
+        "aws": 127.74,
+        "gcp": 132.96
+      },
+      {
+        "month": 6,
+        "average_objects_gib": 210.0,
+        "average_db_gib": 1.6875,
+        "aws": 128.23,
+        "gcp": 133.38
+      },
+      {
+        "month": 7,
+        "average_objects_gib": 230.0,
+        "average_db_gib": 1.8125,
+        "aws": 128.72,
+        "gcp": 133.8
+      },
+      {
+        "month": 8,
+        "average_objects_gib": 250.0,
+        "average_db_gib": 1.9375,
+        "aws": 129.21,
+        "gcp": 134.23
+      },
+      {
+        "month": 9,
+        "average_objects_gib": 270.0,
+        "average_db_gib": 2.0625,
+        "aws": 129.7,
+        "gcp": 134.65
+      },
+      {
+        "month": 10,
+        "average_objects_gib": 290.0,
+        "average_db_gib": 2.1875,
+        "aws": 130.19,
+        "gcp": 135.07
+      },
+      {
+        "month": 11,
+        "average_objects_gib": 310.0,
+        "average_db_gib": 2.3125,
+        "aws": 130.69,
+        "gcp": 135.49
+      },
+      {
+        "month": 12,
+        "average_objects_gib": 330.0,
+        "average_db_gib": 2.4375,
+        "aws": 131.18,
+        "gcp": 135.92
+      },
+      {
+        "month": 13,
+        "average_objects_gib": 350.0,
+        "average_db_gib": 2.5625,
+        "aws": 131.67,
+        "gcp": 136.34
+      },
+      {
+        "month": 14,
+        "average_objects_gib": 370.0,
+        "average_db_gib": 2.6875,
+        "aws": 132.16,
+        "gcp": 136.76
+      },
+      {
+        "month": 15,
+        "average_objects_gib": 390.0,
+        "average_db_gib": 2.8125,
+        "aws": 132.65,
+        "gcp": 137.18
+      },
+      {
+        "month": 16,
+        "average_objects_gib": 410.0,
+        "average_db_gib": 2.9375,
+        "aws": 133.14,
+        "gcp": 137.61
+      },
+      {
+        "month": 17,
+        "average_objects_gib": 430.0,
+        "average_db_gib": 3.0625,
+        "aws": 133.63,
+        "gcp": 138.03
+      },
+      {
+        "month": 18,
+        "average_objects_gib": 450.0,
+        "average_db_gib": 3.1875,
+        "aws": 134.12,
+        "gcp": 138.45
+      },
+      {
+        "month": 19,
+        "average_objects_gib": 470.0,
+        "average_db_gib": 3.3125,
+        "aws": 134.62,
+        "gcp": 138.87
+      },
+      {
+        "month": 20,
+        "average_objects_gib": 490.0,
+        "average_db_gib": 3.4375,
+        "aws": 135.11,
+        "gcp": 139.3
+      },
+      {
+        "month": 21,
+        "average_objects_gib": 510.0,
+        "average_db_gib": 3.5625,
+        "aws": 135.6,
+        "gcp": 139.72
+      },
+      {
+        "month": 22,
+        "average_objects_gib": 530.0,
+        "average_db_gib": 3.6875,
+        "aws": 136.09,
+        "gcp": 140.14
+      },
+      {
+        "month": 23,
+        "average_objects_gib": 550.0,
+        "average_db_gib": 3.8125,
+        "aws": 136.58,
+        "gcp": 140.56
+      },
+      {
+        "month": 24,
+        "average_objects_gib": 570.0,
+        "average_db_gib": 3.9375,
+        "aws": 137.07,
+        "gcp": 140.99
+      },
+      {
+        "month": 25,
+        "average_objects_gib": 590.0,
+        "average_db_gib": 4.0625,
+        "aws": 137.56,
+        "gcp": 141.41
+      },
+      {
+        "month": 26,
+        "average_objects_gib": 610.0,
+        "average_db_gib": 4.1875,
+        "aws": 138.05,
+        "gcp": 141.83
+      },
+      {
+        "month": 27,
+        "average_objects_gib": 630.0,
+        "average_db_gib": 4.3125,
+        "aws": 138.55,
+        "gcp": 142.25
+      },
+      {
+        "month": 28,
+        "average_objects_gib": 650.0,
+        "average_db_gib": 4.4375,
+        "aws": 139.04,
+        "gcp": 142.68
+      },
+      {
+        "month": 29,
+        "average_objects_gib": 670.0,
+        "average_db_gib": 4.5625,
+        "aws": 139.53,
+        "gcp": 143.1
+      },
+      {
+        "month": 30,
+        "average_objects_gib": 690.0,
+        "average_db_gib": 4.6875,
+        "aws": 140.02,
+        "gcp": 143.52
+      },
+      {
+        "month": 31,
+        "average_objects_gib": 710.0,
+        "average_db_gib": 4.8125,
+        "aws": 140.51,
+        "gcp": 143.94
+      },
+      {
+        "month": 32,
+        "average_objects_gib": 730.0,
+        "average_db_gib": 4.9375,
+        "aws": 141.0,
+        "gcp": 144.37
+      },
+      {
+        "month": 33,
+        "average_objects_gib": 750.0,
+        "average_db_gib": 5.0625,
+        "aws": 141.49,
+        "gcp": 144.79
+      },
+      {
+        "month": 34,
+        "average_objects_gib": 770.0,
+        "average_db_gib": 5.1875,
+        "aws": 141.98,
+        "gcp": 145.21
+      },
+      {
+        "month": 35,
+        "average_objects_gib": 790.0,
+        "average_db_gib": 5.3125,
+        "aws": 142.48,
+        "gcp": 145.63
+      },
+      {
+        "month": 36,
+        "average_objects_gib": 810.0,
+        "average_db_gib": 5.4375,
+        "aws": 142.97,
+        "gcp": 146.06
+      }
+    ],
+    "totals_usd": {
+      "aws": {
+        "month_1": 125.77,
+        "month_12": 131.18,
+        "month_36": 142.97,
+        "year_1_cumulative": 1541.71,
+        "three_years_cumulative": 4837.34
+      },
+      "gcp": {
+        "month_1": 131.27,
+        "month_12": 135.92,
+        "month_36": 146.06,
+        "year_1_cumulative": 1603.12,
+        "three_years_cumulative": 4991.88
+      }
+    },
+    "limitations": "Published rates and modeled traffic. User counts do not establish peak throughput. Two zones improve the web design; worker, single region, external APIs, certificate management, health configuration and DNS remain dependencies. Excludes domain fees, dedicated NAT, private endpoints, CDN, WAF, backups, DR replicas and extra inter-zone application traffic. Public frontend transfer and per-provider load-balancer processing are included."
+  }
+}

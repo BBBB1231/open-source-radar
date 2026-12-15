@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101415">
+  <meta name="description" content="Explore GitHub repositories and compare observed activity across topics.">
+  <title>Open-Source Radar</title>
+  <link rel="stylesheet" href="/static/radar.css">
+  <script src="/static/radar.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#board">Skip to repository board</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span>Open-Source Radar</span>
+      </a>
+      <div class="index-state" data-state="pending" id="index-state">
+        <span class="state-dot" aria-hidden="true"></span>
+        <span id="index-label">Checking index</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <p class="eyebrow"><span aria-hidden="true"></span> GitHub repository activity</p>
+        <h1 id="page-title">Discover open source.</h1>
+        <p class="hero-description">Explore repositories by topic and see the GitHub activity behind each ranking.</p>
+      </div>
+      <div class="radar-graphic" aria-hidden="true">
+        <div class="radar-grid"></div>
+        <div class="radar-disc"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="board" id="board" aria-labelledby="board-title" tabindex="-1">
+      <div class="board-heading">
+        <div>
+          <h2 id="board-title">Repository board</h2>
+          <p class="board-description" id="board-description">Ranked signals for tracked GitHub repositories.</p>
+        </div>
+        <div class="segments" aria-label="Board mode" role="group">
+          <button type="button" data-mode="weekly" aria-pressed="false" hidden>Recent stars</button>
+          <button type="button" data-mode="discovery" aria-pressed="true">
+            <span class="segment-icon discovery-icon" aria-hidden="true"></span> Discovery
+          </button>
+          <button type="button" data-mode="historical" aria-pressed="false">
+            <span class="segment-icon historical-icon" aria-hidden="true"></span> Historical
+          </button>
+        </div>
+      </div>
+
+      <div class="topics" id="topics" aria-label="Filter repositories by topic" role="group">
+        <button type="button" data-topic="all" aria-pressed="true">All repositories</button>
+        <button type="button" data-topic="ai-agents" aria-pressed="false">AI agents</button>
+        <button type="button" data-topic="rag" aria-pressed="false">RAG</button>
+        <button type="button" data-topic="mcp" aria-pressed="false">MCP</button>
+        <button type="button" data-topic="developer-tools" aria-pressed="false">Developer tools</button>
+      </div>
+
+      <div class="historical-banner" id="historical-banner" hidden>
+        <span class="info-icon" aria-hidden="true">i</span>
+        <div>
+          <strong id="historical-title">Historical WatchEvents</strong>
+          <p>GH Archive records when someone stars a repository. These observed events do not measure net star growth.</p>
+          <p>Topic filters use current GitHub repository labels and are available on the other boards.</p>
+        </div>
+      </div>
+
+      <div class="historical-banner" id="weekly-banner" hidden>
+        <span class="info-icon" aria-hidden="true">i</span>
+        <div><strong id="weekly-title">Recent stars</strong><p id="weekly-coverage"></p>
+          <p>Counts include stars created in this GitHub calendar week that remained active when checked. GitHub omits later-removed stars, so these counts cannot measure net growth.</p>
+        </div>
+      </div>
+
+      <section class="results" id="results" aria-label="Ranked repositories">
+        <div class="results-heading" aria-hidden="true">
+          <div>
+            <span class="results-heading-title" id="results-title">All repositories</span>
+            <span class="results-count" id="results-count"></span>
+          </div>
+          <span class="metric-heading" id="metric-heading">Ranking signal</span>
+        </div>
+        <div class="board-state" id="board-state">
+          <span class="state-illustration" aria-hidden="true"><i></i></span>
+          <p class="board-state-title" id="state-title">Loading repositories</p>
+          <p class="board-state-note" id="state-note">Reading the published index.</p>
+          <button type="button" class="action-button" id="retry" hidden>Try again</button>
+        </div>
+        <ol class="repo-list" id="repo-list" role="list" hidden></ol>
+        <div class="pagination" id="pagination" hidden>
+          <button type="button" class="action-button" id="load-more">Load more repositories</button>
+          <p id="page-error" class="page-error" role="alert" hidden></p>
+        </div>
+      </section>
+      <p class="visually-hidden" id="announcement" role="status"></p>
+    </section>
+
+    <section class="method" aria-labelledby="method-title">
+      <details id="method-detail">
+        <summary><span class="method-icon" aria-hidden="true"></span><span id="method-title">How rankings work</span><span class="chevron" aria-hidden="true"></span></summary>
+        <div class="method-body">
+          <p><strong>Recent stars.</strong> Repository counts come from GitHub’s aggregate star history for a completed provider week. The sample rotates across topics and gives priority to repositories old enough to cover the week. Day boundaries follow GitHub. Equal counts sort by repository name.</p>
+          <p><strong>Discovery.</strong> A score requires complete GitHub observations at least seven days apart. It weights the percentile of positive net stars per day within the topic (60%), recent pushes (25%), and repository age (15%). Repositories awaiting a score appear below scored repositories, ordered by push recency and then total stars.</p>
+          <p><strong>Historical.</strong> The replay ranks repositories by WatchEvents on the target day divided by one plus their prior daily average. Repositories must have at least five observed events on the target day. GH Archive supplies these public event observations.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Open-Source Radar</span>
+      <div>
+        <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener noreferrer">GitHub REST API <span aria-hidden="true">↗</span></a>
+        <a href="https://www.gharchive.org/" target="_blank" rel="noopener noreferrer">GH Archive <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
